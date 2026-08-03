@@ -1,0 +1,29 @@
+I want to create article about causality and do_why library in python
+article would challenge what i heard on meetup
+on meetup presenter showed dataset of sat school results from california
+it is in the folder, so you can look at it, also check about.txt
+and he said that there is library in pyton which proved causality
+he created very simple model, not 100% sure what that was but probably
+school -> students
+students -> results
+school - results
+
+or sth like that, propose any other simple models like that
+we coded that model into library and used backdoor criterion to prove there is no causalconnection between school and sat results
+this made sense during presentaion but made me thinking later, speculate the model has been wrong, missed a lot of factors, usage of library could be wrong, this is not magic prover, it reflects what is in data and model
+and finaly wrong conclusions, 
+for exapmle i have many counter arguments why such simple model could not work, disregarding factors such as: teachers, other students, materials and environment, personal abilities, daily random factors during tests
+finally, he checked average, which is very bad metric to optimize cause when you send your skill to school you do not really care about average but single case scenario, is good school going to boost your mid skilled son, or daughter, not even out all class results into similar average
+so that is wrong quesiton in my opitnion but before we get to it
+create readme with description of dataset and plan
+1. let's recreate his results, built simple model, i am sure there were 3 items on the graph, let's built few models like that, and run the library
+2. all his results were very low or sth which means there is no causality
+3. now challenge this with arguments and built other prototype, 
+with better model, 
+4. if it still yields nothing, then try to focus on specific student, even if the dataset does not have this data, i will try to use scientific data, macro analysis, variance analysis and show that school can affect result of particular student (which makes sense), but maybe not average so much, wihch also makes sense, impact on single student > impact on averaget, that is for sure, it is just that some student may benefit and some lose from some type of school, dpeending on student
+5. maybe we can build or get better dataset if that fails, 
+6. if all fails, i will conede I was wrong, and schoold does not impact sat results in any way, 
+prepare pytho poetry evnrionemtn with do why library, check how to use it, 
+
+ask follow up quesiotns
+challenge assumptions, use critical thinking, multi factor analysis, 10x vs 1x factor analysis, scientific arguments, with different level of condience

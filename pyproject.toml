@@ -1,0 +1,23 @@
+[project]
+name = "sat-schools-causality-benchmark"
+version = "0.1.0"
+description = "Reproducible DoWhy experiments for a critical article on California school SAT causality claims."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "dowhy==0.14",
+    "numpy>=2.0,<3.0",
+    "pandas>=2.2,<4.0",
+    "scikit-learn>=1.5,<2.0",
+    "statsmodels>=0.14,<0.15",
+]
+
+[project.scripts]
+sat-causality-baseline = "sat_causality_benchmark.baseline:main"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "sat_causality_benchmark", from = "src" }]
