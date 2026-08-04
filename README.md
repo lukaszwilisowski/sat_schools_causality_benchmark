@@ -50,15 +50,15 @@ Dataset limitations that matter causally:
 
 ## Reproduction Plan
 
-1. Recreate meetup-style results with deliberately simple graphs.
+1. Keep the first toy proxy models separate.
 
-   Start with three-node models resembling `school -> students -> results` plus `school -> results`. Because this dataset has no individual school assignment treatment, the baseline script uses observable proxies:
+   Early exploratory models resembled `school -> students -> results` plus `school -> results`. Because this dataset has no individual school assignment treatment, the baseline script used observable proxies:
 
    - `large_school -> test_taker_rate -> sat_total`
    - `large_school -> sat_total`
    - `large_school -> high_participation -> high_ge1500_share`
 
-   These are not final causal claims. They are weak baselines that make the assumptions explicit.
+   These are not the meetup baseline and should not be treated as proof or disproof. They are toy models that make weak assumptions visible.
 
 2. Recreate the original demo direction more closely.
 
@@ -70,7 +70,7 @@ Dataset limitations that matter causally:
    - `enrollment -> charter`
    - `enrollment -> math_sat`
 
-   The local baseline now includes this as `charter_frpm_enrollment_math_sat`.
+   The local baseline now includes this as `charter_frpm_enrollment_math_sat`. This is the model to focus on when discussing the meetup claim that the library "proved" school does not impact SAT results.
 
 3. Check whether "low effect" was interpreted correctly.
 
@@ -149,7 +149,20 @@ The script intentionally prints verbose estimands and refuter output. The point 
 
 ## Docs
 
-- [Baseline Solution](docs/01-baseline-solution.md): explains the current dataset, causal models, results, limits, and next steps.
+- [Toy Proxy Models](docs/01-toy-proxy-models.md): explains why the first three exploratory models are not proof or disproof.
+- [Meetup Baseline](docs/02-meetup-baseline.md): focuses on the charter/FRPM/enrollment model closest to the provided demo and the overclaim that DoWhy "proved" school does not impact SAT results.
+- [Research Plan](docs/03-research-plan.md): zooms out to graph variants, better datasets, synthetic examples, and later business examples.
+- [Dataset Search Plan](docs/04-dataset-search-plan.md): handoff plan for checking US and Polish education datasets.
+- [Synthetic School Example](docs/05-synthetic-school-example.md): design for a synthetic student-level example showing how wrong aggregate graphs can mislead.
+
+## Current Direction
+
+The California dataset remains useful as a critique of the meetup claim, not as a final proof dataset. The immediate plan is:
+
+1. Use `california_schools` to show exactly what the recreated charter/SAT model can and cannot conclude.
+2. Let another agent follow [Dataset Search Plan](docs/04-dataset-search-plan.md) to check whether stronger US or Polish school datasets are available.
+3. Build the synthetic school example from [Synthetic School Example](docs/05-synthetic-school-example.md) to demonstrate, under known ground truth, how a simplified aggregate graph can miss or distort real school effects.
+4. Later, generalize the lesson to business examples where DoWhy may be more directly useful, such as price changes and churn.
 
 ## Current Baseline Output
 
@@ -177,7 +190,7 @@ Initial estimates:
 - `ge1500_share_with_participation_backdoor`: estimated effect of `high_participation` on `high_ge1500_share`, adjusting for `large_school`, is about 0.128.
 - `charter_frpm_enrollment_math_sat`: estimated effect of `charter` on `math_sat`, adjusting for `pct_frpm` and `k12_enrollment`, is about -8.83 points.
 
-These numbers should not be read as final school causal effects. They are diagnostics for fragile proxy models. The first two are not "very low" in raw SAT-score units. The charter result is small in math-score units, but it relies on a graph with obvious omitted confounders and a non-random charter treatment.
+These numbers should not be read as final school causal effects. The first three are toy proxy diagnostics. The charter result is the important recreated demo baseline: it is small in math-score units, but it relies on a graph with obvious omitted confounders and a non-random charter treatment.
 
 ## Follow-Up Questions
 
