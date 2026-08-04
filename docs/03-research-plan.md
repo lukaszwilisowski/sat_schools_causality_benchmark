@@ -34,7 +34,7 @@ Those two statements are not equivalent.
 
 Yes, but only modestly.
 
-The current `california_schools` data can support richer school-level graphs using variables such as:
+The current `data/california_schools` data can support richer school-level graphs using variables such as:
 
 - county
 - district
@@ -137,13 +137,18 @@ Do not use it as the final dataset for:
 
 ## External Dataset Directions
 
-We should investigate other datasets for the stronger article.
+The local retained datasets after the search are:
+
+- `data/california_schools/`: useful for critiquing the original aggregate SAT claim.
+- `data/star/`: useful as a real experimental contrast.
+
+Other leads are not retained locally unless a better file becomes available.
 
 ### SEDA
 
-Stanford Education Data Archive is useful for district/school-system achievement and opportunity analysis. It has public achievement and demographic files. It is stronger than the current California SAT file for broad educational opportunity analysis, but it is still mostly aggregate, not individual student causal evidence.
+Stanford Education Data Archive is useful in principle for district/school-system achievement and opportunity analysis. In practice, the Stanford file host timed out during this search, including from the browser, so no SEDA files are retained locally. Even if downloaded later, it is still mostly aggregate rather than individual student causal evidence.
 
-Best use:
+Possible later use:
 
 - show aggregate achievement patterns
 - compare geography, demographics, and achievement
@@ -151,9 +156,9 @@ Best use:
 
 ### CRDC
 
-Civil Rights Data Collection has school-level variables about access, courses, staff, discipline, climate, and enrollment. It may help build richer school-level graphs about opportunity and school conditions.
+Civil Rights Data Collection has school-level variables about access, courses, staff, discipline, climate, and enrollment. Only HTML landing/catalog pages were fetched locally, so they were removed. Revisit only if a real bulk CSV/ZIP can be downloaded and joined to outcomes.
 
-Best use:
+Possible later use:
 
 - add school opportunity variables
 - analyze access to advanced courses, staffing, discipline, and school climate

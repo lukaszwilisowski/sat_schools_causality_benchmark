@@ -13,7 +13,7 @@ warnings.filterwarnings("ignore", category=SyntaxWarning)
 from dowhy import CausalModel
 
 
-DATA_DIR = Path("california_schools")
+DATA_DIR = Path("data/california_schools")
 
 
 @dataclass(frozen=True)

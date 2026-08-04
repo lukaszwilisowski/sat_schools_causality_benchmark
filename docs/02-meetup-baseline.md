@@ -1,6 +1,6 @@
 # Meetup Baseline
 
-This is the baseline we should focus on.
+This is the baseline we should focus on, because it is closest to the meetup story and also shows the main rhetorical risk.
 
 The claim reported from the meetup was roughly:
 
@@ -9,6 +9,28 @@ The library proved that school does not impact SAT results.
 ```
 
 Maybe the exact words were softer, but the important issue is the word "proved". DoWhy can estimate a causal effect under a supplied graph and assumptions. It does not prove a broad real-world statement just because the estimate is small.
+
+The more precise critique is:
+
+```text
+The demo may show a weak adjusted estimate for charter status and average school SAT math score in this dataset. It does not prove that school choice is irrelevant for a particular student.
+```
+
+Those are different questions.
+
+Question one:
+
+```text
+Across many schools, is the average SAT math score meaningfully different for charter and non-charter schools after adjusting for FRPM share and enrollment?
+```
+
+Question two:
+
+```text
+For my child, would choosing this school instead of that school change their likely SAT outcome?
+```
+
+The meetup claim sounds like it answers question two. The model only tries to answer a narrow version of question one.
 
 The current local recreation of the demo is the model:
 
@@ -115,6 +137,16 @@ This is a more concrete model than the toy proxy models because it uses a real s
 
 But it is still not a model of "school quality" in general. It is a model of one school category: charter vs non-charter.
 
+There is also a graph-direction problem. The graph treats `pct_frpm` and `k12_enrollment` as prior causes of charter status and SAT score. That may be partly reasonable, but it is not guaranteed.
+
+For example:
+
+- `charter -> k12_enrollment` may be plausible if charter status affects school size, grade span, admissions capacity, or retention.
+- `charter -> pct_frpm` may be plausible if charter status affects which families apply, which students remain enrolled, or which neighborhoods the school serves.
+- `pct_frpm <-> charter` and `k12_enrollment <-> charter` may be more honest shorthand if the observed cross-sectional data cannot determine direction.
+
+This matters because controls are not neutral. If enrollment is partly caused by charter status, adjusting for enrollment may block part of the effect we are trying to estimate. If FRPM share is partly shaped by school choice and retention, adjusting for it can also change the estimand. The simple graph makes one directional claim, but the data do not prove that direction.
+
 ## Result
 
 The local DoWhy baseline estimates:
@@ -130,6 +162,8 @@ In this aggregate dataset, under a graph that adjusts only for FRPM share and K-
 ```
 
 That is the strongest safe reading of the result.
+
+Even this narrow reading should be understood as an average over observed school-level rows and observed SAT test takers. It is not an average over all students, because the outcome is only defined for students who took the SAT and then summarized at school level.
 
 ## What This Does Not Prove
 
@@ -147,6 +181,8 @@ It also does not prove the opposite. It does not prove that school strongly affe
 
 It only gives one estimate for one treatment under one graph.
 
+It also cannot disprove causality. At most, it can fail to find a large adjusted average effect for this treatment, outcome, graph, estimator, and dataset. A weak estimate is not the same as evidence that every possible school mechanism has zero causal effect.
+
 ## Why The Broad Meetup Conclusion Is Too Strong
 
 The broad claim fails for several reasons.
@@ -161,6 +197,10 @@ Fourth, charter status is not randomly assigned. Families choose schools, school
 
 Fifth, SAT participation is selected. Average SAT score depends on which students take the test.
 
+Sixth, some arrows in the graph may point the wrong way or in both directions. Charter status may affect enrollment. Charter status may affect the observed FRPM composition. If a variable is partly downstream of the treatment, treating it as a clean pre-treatment confounder can distort the interpretation.
+
+Seventh, an average effect can be the wrong answer to the practical question. A near-zero average can happen because the treatment truly has little effect, but it can also happen because effects differ across students or schools and partially cancel out. Some students may benefit, some may be harmed, and many may be unaffected. The aggregate average alone cannot tell those cases apart.
+
 So if someone says:
 
 ```text
@@ -172,6 +212,110 @@ The correct response is:
 ```text
 No. DoWhy estimated a small adjusted average effect for charter status on school-level math SAT under a simplified graph. That does not support the broad conclusion.
 ```
+
+## The Parent-Decision Trap
+
+This is the strongest opening point for the article.
+
+When a parent asks:
+
+```text
+Does school matter?
+```
+
+they usually mean:
+
+```text
+Would my child do better at school A than school B, given my child's needs, ability, motivation, constraints, and peer environment?
+```
+
+The baseline model answers something closer to:
+
+```text
+If we compare many charter and non-charter schools in this dataset, do their observed average SAT math scores differ after adjusting for FRPM share and enrollment?
+```
+
+That is not a useless question, but it is a different question. It is closer to a population-level policy summary than an individual school-choice tool.
+
+The difference matters because people often apply simple decision rules:
+
+```text
+no average difference -> school type does not matter -> my choice does not matter
+```
+
+That chain is not valid. The model has not estimated an individual treatment effect. It has not compared the same student under two school assignments. It has not modeled prior ability, tutoring, parental education, motivation, peer fit, teacher quality, curriculum fit, or SAT participation. It has not estimated conditional effects for subgroups.
+
+A safer formulation is:
+
+```text
+This model does not find evidence that charter status changes average school SAT math scores much, after two aggregate adjustments. It says much less about whether a particular school would help a particular student.
+```
+
+This also avoids the opposite overclaim. The critique is not:
+
+```text
+Schools definitely matter a lot for every child.
+```
+
+The critique is:
+
+```text
+This model is too weak and too aggregated to prove that schools do not matter.
+```
+
+## Argument Gaps To Avoid
+
+The argument is strong, but a few versions would be too loose.
+
+Do not say:
+
+```text
+The average effect is near zero because positive and negative effects cancel out.
+```
+
+That is possible, but not shown by the current data. Say instead:
+
+```text
+A near-zero average is compatible with cancellation across heterogeneous effects, but it is also compatible with a genuinely small average effect. This dataset cannot separate those stories.
+```
+
+Do not say:
+
+```text
+There is no correlation, so there is no causation.
+```
+
+That is a common but invalid shortcut. Say instead:
+
+```text
+The observed charter/SAT relationship is weak under this model, but weak association or a weak adjusted estimate cannot rule out causal effects hidden by aggregation, selection, or missing confounders.
+```
+
+Do not say:
+
+```text
+DoWhy only shows correlation.
+```
+
+That undersells what DoWhy is doing. A better statement is:
+
+```text
+DoWhy estimates a causal effect conditional on the graph and identification assumptions. The problem is that the graph and data are too weak to support the broad conclusion.
+```
+
+Do not say:
+
+```text
+Unknown unknowns mean causal inference is impossible.
+```
+
+That is too broad. Say instead:
+
+```text
+Unmeasured confounding remains a serious threat here because the dataset lacks important student, family, school, and participation variables.
+```
+
+Do not frame the result as evidence that charter schools are bad because the estimate is negative. The estimate is small, observational, aggregate, and graph-dependent. The article should use it as a cautionary example about interpretation, not as a charter-school verdict.
 
 ## What DoWhy Actually Did
 
@@ -207,6 +351,12 @@ The article conclusion should be closer to:
 
 ```text
 This simple DoWhy model does not justify the broad claim that school has no causal impact on SAT results. It estimates one narrow average effect under strong assumptions on aggregate data.
+```
+
+Even more precise:
+
+```text
+This model estimates one average charter-status effect on school-level SAT math averages among observed test takers. It does not answer the parent-level question of whether a particular school would help a particular child.
 ```
 
 ## Next Steps

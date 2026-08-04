@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1704" height="322" viewBox="0 0 1704 322" role="img" aria-labelledby="title desc">
+<title>Student-Level Model</title>
+<desc>A better causal question because individual background, tutoring, motivation, and school exposure are represented separately.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#384252" />
+</marker>
+</defs>
+<rect width="100%" height="100%" fill="#f8fafc" />
+<text x="48" y="34" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#111827">Student-Level Model</text>
+<text x="48" y="58" font-family="Inter, Arial, sans-serif" font-size="13" fill="#536171">A better causal question because individual background, tutoring, motivation, and school exposure are represented separately.</text>
+<path d="M 216.0 145.0 C 276.0 145.0, 276.0 145.0, 328.0 145.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 216.0 145.0 C 276.0 145.0, 276.0 241.0, 328.0 241.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 216.0 145.0 C 420.0 145.0, 420.0 193.0, 616.0 193.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 504.0 145.0 C 564.0 145.0, 564.0 193.0, 616.0 193.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 504.0 145.0 C 996.0 145.0, 996.0 193.0, 1480.0 193.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 216.0 241.0 C 276.0 241.0, 276.0 241.0, 328.0 241.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 216.0 241.0 C 852.0 241.0, 852.0 193.0, 1480.0 193.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 504.0 241.0 C 996.0 241.0, 996.0 193.0, 1480.0 193.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 792.0 193.0 C 852.0 193.0, 852.0 193.0, 904.0 193.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 1080.0 193.0 C 1140.0 193.0, 1140.0 193.0, 1192.0 193.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<path d="M 1368.0 193.0 C 1428.0 193.0, 1428.0 193.0, 1480.0 193.0" fill="none" stroke="#384252" stroke-width="1.6" marker-end="url(#arrow)" />
+<rect x="48.0" y="118.0" width="168" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+<text x="132.0" y="150.0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">student ses</text>
+<rect x="48.0" y="214.0" width="168" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+<text x="132.0" y="246.0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">motivation</text>
+<rect x="336.0" y="118.0" width="168" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+<text x="420.0" y="150.0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">prior ability</text>
+<rect x="336.0" y="214.0" width="168" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+<text x="420.0" y="246.0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">tutoring</text>
+<rect x="624.0" y="166.0" width="168" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+<text x="708.0" y="198.0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">school choice</text>
+<rect x="912.0" y="166.0" width="168" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+<text x="996.0" y="198.0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">school</text>
+<rect x="1200.0" y="166.0" width="168" height="54" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1.5" />
+<text x="1284.0" y="198.0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">school factors</text>
+<rect x="1488.0" y="166.0" width="168" height="54" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" />
+<text x="1572.0" y="198.0" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">sat score</text>
+</svg>

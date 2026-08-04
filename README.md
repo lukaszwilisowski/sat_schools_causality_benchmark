@@ -6,14 +6,19 @@ The working thesis is intentionally skeptical: DoWhy is not a magic causality pr
 
 ## Dataset
 
-The canonical data is now the `california_schools/` folder:
+The canonical data is now the `data/california_schools/` folder:
 
 - `satscores.jsonl`: California SAT score aggregates for 2015-2016.
 - `schools.jsonl`: school directory attributes, including charter status, location, school type, and enrollment metadata.
 - `frpm.jsonl`: free/reduced-price meal eligibility and enrollment data, used as a rough socioeconomic proxy.
 - `schema_summary.json`: compact table shape and column summary for quick inspection.
 
-The old single CSV is intentionally not used by the code anymore. The cleaned demo in `california_schools_demo.py` keeps only the original `california_schools` parts, where the schema has `schools`, `satscores`, and `frpm` tables.
+The only retained external real dataset is `data/star/`:
+
+- `star.csv`: public Tennessee STAR student-year data, useful as a contrast for what stronger causal evidence looks like because class-size assignment was experimental.
+- `star_documentation.html`: compact R dataset documentation for the STAR columns.
+
+The old single CSV is intentionally not used by the code anymore. The cleaned demo in `california_schools_demo.py` keeps only the original `data/california_schools` parts, where the schema has `schools`, `satscores`, and `frpm` tables.
 
 Current file shapes:
 
@@ -159,14 +164,14 @@ The script intentionally prints verbose estimands and refuter output. The point 
 
 The California dataset remains useful as a critique of the meetup claim, not as a final proof dataset. The immediate plan is:
 
-1. Use `california_schools` to show exactly what the recreated charter/SAT model can and cannot conclude.
-2. Let another agent follow [Dataset Search Plan](docs/04-dataset-search-plan.md) to check whether stronger US or Polish school datasets are available.
+1. Use `data/california_schools` to show exactly what the recreated charter/SAT model can and cannot conclude.
+2. Use `data/star/star.csv` as a compact real-data contrast for stronger causal evidence.
 3. Build the synthetic school example from [Synthetic School Example](docs/05-synthetic-school-example.md) to demonstrate, under known ground truth, how a simplified aggregate graph can miss or distort real school effects.
 4. Later, generalize the lesson to business examples where DoWhy may be more directly useful, such as price changes and churn.
 
 ## Current Baseline Output
 
-Verified with `poetry run sat-causality-baseline` using DoWhy 0.14 and the JSONL files in `california_schools/`.
+Verified with `poetry run sat-causality-baseline` using DoWhy 0.14 and the JSONL files in `data/california_schools/`.
 
 The simple SAT proxy models use 1,250 school-level rows with complete SAT scores:
 
@@ -197,5 +202,5 @@ These numbers should not be read as final school causal effects. The first three
 1. What exact variables were on the meetup graph? Was the treatment literally school identity, charter status, school size, school type, or something else?
 2. What output was described as "very low": the effect estimate, a p-value, a refuter result, or a model score?
 3. Should the article primarily critique the original demo, or should it use the demo as a springboard for a better causal inference walkthrough?
-4. Are external datasets and academic papers acceptable in the first version, or should version one stay entirely inside `california_schools/`?
+4. Are external datasets and academic papers acceptable in the first version, or should version one stay entirely inside `data/california_schools/`?
 5. What tone do you want: technical rebuttal, accessible blog post, or strongly opinionated meetup response?

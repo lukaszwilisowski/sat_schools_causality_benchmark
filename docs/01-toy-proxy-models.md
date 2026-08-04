@@ -20,7 +20,7 @@ They are useful for learning how DoWhy behaves. They are not useful as serious p
 
 ## Dataset Used
 
-These models use only `california_schools/satscores.jsonl`.
+These models use only `data/california_schools/satscores.jsonl`.
 
 The code keeps:
 
