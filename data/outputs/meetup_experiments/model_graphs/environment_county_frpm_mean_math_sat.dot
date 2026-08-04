@@ -1,0 +1,10 @@
+digraph {
+    county_frpm_mean -> pct_frpm;
+    county_frpm_mean -> charter;
+    county_frpm_mean -> math_sat;
+    pct_frpm -> charter;
+    pct_frpm -> math_sat;
+    log_k12_enrollment -> math_sat;
+    test_taker_rate -> math_sat;
+    charter -> math_sat;
+}

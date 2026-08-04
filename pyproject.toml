@@ -15,6 +15,7 @@ dependencies = [
 [project.scripts]
 sat-causality-baseline = "sat_causality_benchmark.baseline:main"
 sat-causality-diagrams = "sat_causality_benchmark.diagrams:main"
+sat-causality-meetup-experiments = "sat_causality_benchmark.meetup_experiments:main"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

@@ -1,0 +1,10 @@
+digraph {
+    charter -> ge1500_share;
+    pct_frpm -> charter;
+    pct_frpm -> ge1500_share;
+    log_k12_enrollment -> charter;
+    log_k12_enrollment -> ge1500_share;
+    charter -> test_taker_rate;
+    pct_frpm -> test_taker_rate;
+    test_taker_rate -> ge1500_share;
+}

@@ -1,0 +1,7 @@
+digraph {
+    charter -> math_sat;
+    pct_frpm -> charter;
+    pct_frpm -> math_sat;
+    log_k12_enrollment -> charter;
+    log_k12_enrollment -> math_sat;
+}

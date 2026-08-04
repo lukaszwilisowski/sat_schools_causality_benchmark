@@ -1,0 +1,27 @@
+digraph {
+    charter -> math_sat;
+    pct_frpm -> charter;
+    pct_frpm -> math_sat;
+    test_taker_rate -> math_sat;
+    pct_frpm -> magnet;
+    charter -> magnet;
+    magnet -> math_sat;
+    pct_frpm -> nontraditional;
+    charter -> nontraditional;
+    nontraditional -> math_sat;
+    pct_frpm -> k12_school;
+    charter -> k12_school;
+    k12_school -> math_sat;
+    pct_frpm -> virtual_p;
+    charter -> virtual_p;
+    virtual_p -> math_sat;
+    pct_frpm -> virtual_f;
+    charter -> virtual_f;
+    virtual_f -> math_sat;
+    pct_frpm -> direct_funded_charter;
+    charter -> direct_funded_charter;
+    direct_funded_charter -> math_sat;
+    pct_frpm -> log_k12_enrollment;
+    charter -> log_k12_enrollment;
+    log_k12_enrollment -> math_sat;
+}

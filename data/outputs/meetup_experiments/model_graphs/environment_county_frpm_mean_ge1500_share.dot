@@ -1,0 +1,10 @@
+digraph {
+    county_frpm_mean -> pct_frpm;
+    county_frpm_mean -> charter;
+    county_frpm_mean -> ge1500_share;
+    pct_frpm -> charter;
+    pct_frpm -> ge1500_share;
+    log_k12_enrollment -> ge1500_share;
+    test_taker_rate -> ge1500_share;
+    charter -> ge1500_share;
+}

@@ -154,11 +154,13 @@ The script intentionally prints verbose estimands and refuter output. The point 
 
 ## Docs
 
+- [Causality Rules Of Thumb](CAUSALITY.md): practical causal vocabulary, diagrams, and interpretation heuristics.
 - [Toy Proxy Models](docs/01-toy-proxy-models.md): explains why the first three exploratory models are not proof or disproof.
 - [Meetup Baseline](docs/02-meetup-baseline.md): focuses on the charter/FRPM/enrollment model closest to the provided demo and the overclaim that DoWhy "proved" school does not impact SAT results.
 - [Research Plan](docs/03-research-plan.md): zooms out to graph variants, better datasets, synthetic examples, and later business examples.
 - [Dataset Search Plan](docs/04-dataset-search-plan.md): handoff plan for checking US and Polish education datasets.
 - [Synthetic School Example](docs/05-synthetic-school-example.md): design for a synthetic student-level example showing how wrong aggregate graphs can mislead.
+- [Meetup Baseline Experiments](docs/06-meetup-baseline-experiments.md): handoff plan for testing observed-variable graph variants on the California aggregate dataset.
 
 ## Current Direction
 
@@ -196,6 +198,19 @@ Initial estimates:
 - `charter_frpm_enrollment_math_sat`: estimated effect of `charter` on `math_sat`, adjusting for `pct_frpm` and `k12_enrollment`, is about -8.83 points.
 
 These numbers should not be read as final school causal effects. The first three are toy proxy diagnostics. The charter result is the important recreated demo baseline: it is small in math-score units, but it relies on a graph with obvious omitted confounders and a non-random charter treatment.
+
+Main conclusion from the meetup experiment follow-up:
+
+```text
+The strongest empirical pattern is that pct_frpm and participation/context controls matter a lot, while charter itself is unstable once model assumptions change.
+```
+
+In the OLS/HC3 diagnostics, the `math_sat` charter coefficient stays negative in the simpler baseline, participation, and environment variants, ranging from about `-7.18` to `-11.09` math SAT points. But it becomes fragile once weak school-directory proxy blocks are added:
+
+- `school_factor_proxy_block_math_sat`: about `-0.01`
+- `background_proxy_model_math_sat`: about `+2.09`
+
+That movement does not prove the proxy-block models are correct. It means the simple charter coefficient may be absorbing a mixture of school type, funding/operation, enrollment shape, SAT participation, geography, and student composition. Once some of those observed proxies are represented separately, little stable charter-specific signal remains in the OLS diagnostics.
 
 ## Follow-Up Questions
 
