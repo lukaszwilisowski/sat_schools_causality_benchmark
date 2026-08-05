@@ -170,6 +170,41 @@ Aggregated variables:
 - `school_quality_proxy`
 - `school_environment_ses`
 
+## Variable Meaning
+
+Student-side variables:
+
+- `student_ses`: socioeconomic context for the student.
+- `prior_achievement`: baseline academic preparation before SAT.
+- `motivation`: student effort/drive not explained by SES.
+- `tutoring`: extra preparation outside normal school instruction.
+- `fit_preference`: the kind of school style the student matches best.
+- `student_school_fit`: match between student preference and school style; useful because the same school can help one student more than another.
+- `sat_takes_test`: whether the student takes SAT.
+- `sat_score`: observed SAT-like score for test takers.
+
+School-side variables:
+
+- `school_quality`: latent school strength used to generate other school mechanisms.
+- `school_environment_ses`: broader socioeconomic context around the school.
+- `school_style`: school instructional/cultural style used to compute fit.
+- `resources`: school resources.
+- `peer_context`: peer environment.
+- `college_culture`: pressure/support for SAT-taking and college preparation.
+- `school_factors`: combined school mechanism block, including instruction, resources, peer context, course access, counseling, routines, and culture.
+- `charter`: noisy school label, intentionally not the same as `school_quality`.
+
+Aggregate variables:
+
+- `avg_sat`: school average SAT among test takers.
+- `avg_student_ses`: average enrolled student SES.
+- `avg_prior_achievement`: average baseline academic preparation.
+- `avg_tutoring`: average extra preparation.
+- `avg_school_fit`: average match between students and school style.
+- `sat_participation_rate`: share of students taking SAT.
+- `frpm_proxy`: synthetic poverty/composition proxy.
+- `school_quality_proxy`: weak aggregate proxy for school mechanisms.
+
 ## Formula Sketch
 
 Use a deterministic random seed and keep the first version intentionally simple. Tune the coefficients during implementation only if the acceptance checks do not show the intended contrast.

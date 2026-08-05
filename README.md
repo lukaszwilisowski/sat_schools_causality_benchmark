@@ -186,6 +186,7 @@ The script intentionally prints verbose estimands and refuter output. The point 
 
 ## Docs
 
+- [Basic Statistics And Correlation Rules Of Thumb](STATISTICS.md): first-step descriptive, correlation, uncertainty, p-value, error-type, and regression heuristics for social/economic data before causal modeling.
 - [Causality Rules Of Thumb](CAUSALITY.md): practical causal vocabulary, diagrams, and interpretation heuristics.
 - [Metrics Guide](METRICS.md): explains correlation, coefficients, R2, OLS diagnostics, and DoWhy estimates used in the experiment discussion.
 - [Toy Proxy Models](docs/01-toy-proxy-models.md): explains why the first three exploratory models are not proof or disproof.
@@ -194,6 +195,9 @@ The script intentionally prints verbose estimands and refuter output. The point 
 - [Dataset Search Plan](docs/04-dataset-search-plan.md): handoff plan for checking US and Polish education datasets.
 - [Synthetic School Example](docs/05-synthetic-school-example.md): design for a synthetic student-level example showing how wrong aggregate graphs can mislead.
 - [Meetup Baseline Experiments](docs/06-meetup-baseline-experiments.md): handoff plan for testing observed-variable graph variants on the California aggregate dataset.
+- [Experiment Walkthrough](docs/07-experiment-walkthrough.md): step-by-step summary of every graph, metric, result, interpretation, and final conclusion.
+- [Synthetic Experiments Only](docs/08-synthetic-experiments-only.md): focused explanation of the generated synthetic data, synthetic models, results, and conclusion.
+- [Synthetic Price Churn Plan](docs/09-synthetic-price-churn-plan.md): plan for a compact final-chapter business example where `price -> churn` can be estimated at individual and aggregate levels.
 
 ## Current Direction
 

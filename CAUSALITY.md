@@ -386,7 +386,7 @@ DoWhy can identify and estimate an effect if the graph and data support it.
 
 ```mermaid
 flowchart LR
-    graph[causal graph] --> identification[identification]
+    graph_node[causal graph] --> identification[identification]
     identification --> estimator[estimator]
     estimator --> estimate[effect estimate]
 ```
@@ -920,7 +920,7 @@ The method used to produce the estimate: regression, matching, weighting, instru
 ```mermaid
 flowchart LR
     data[school data] --> estimator[estimator]
-    graph[graph assumptions] --> estimator
+    graph_node[graph assumptions] --> estimator
     estimator --> estimate[estimate]
 ```
 
@@ -1174,7 +1174,7 @@ Showing that the causal estimand can be computed from the observed data under th
 
 ```mermaid
 flowchart LR
-    graph[graph] --> identification[identification]
+    graph_node[graph] --> identification[identification]
     data[observed school data] --> identification
     identification --> estimable[effect can be estimated]
 ```
@@ -1489,8 +1489,8 @@ Use this decision rule:
 ```mermaid
 flowchart TD
     terms[understand school variables] --> association[check association]
-    association --> graph[draw graph]
-    graph --> identify[identify estimand]
+    association --> graph_node[draw graph]
+    graph_node --> identify[identify estimand]
     identify --> estimate[estimate effect]
     estimate --> refute[refute / sensitivity]
     refute --> narrow[make narrow claim]

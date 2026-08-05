@@ -23,7 +23,7 @@ There are three different kinds of numbers in the discussion.
 flowchart LR
     data[school data] --> corr[correlation]
     data --> ols[OLS regression]
-    graph[causal graph] --> dowhy[DoWhy estimate]
+    graph_node[causal graph] --> dowhy[DoWhy estimate]
     data --> dowhy
 ```
 
@@ -418,6 +418,238 @@ Plain English:
 
 ```text
 This is not statistically distinguishable from zero.
+```
+
+### Small P-Value Does Not Mean Useful Result
+
+A small p-value only says the estimate is surprising under the tested null hypothesis and model.
+
+It does not say:
+
+```text
+the effect is practically important
+the variable is the right treatment or explanation
+the model answers the real question
+the relationship is causal
+```
+
+Common cases where p-values can be very small but the result is not very useful:
+
+1. Very large sample size.
+
+With enough rows, tiny differences can become statistically significant.
+
+Example:
+
+```text
+charter coefficient = -0.8 SAT points
+p-value < 0.001
+```
+
+This could be a real descriptive difference and still be too small to matter.
+
+2. Wrong variable.
+
+A variable can be statistically associated with the outcome while being a poor explanation.
+
+Examples:
+
+```text
+district label
+ZIP code
+school ID
+charter label
+hospital ID
+company department
+```
+
+For example, `district` may have a tiny p-value in a SAT model because districts differ. But `district` bundles geography, family income, funding, peer composition, policy, selection, and history. The p-value does not tell us which part matters.
+
+3. Wrong null hypothesis.
+
+The usual null is:
+
+```text
+H0: coefficient = 0
+```
+
+But often the useful question is:
+
+```text
+Is the effect large enough to matter?
+Is the variable a meaningful explanation?
+Is the result stable across reasonable model choices?
+```
+
+In social data, almost nothing is exactly zero. Testing exact zero can be too easy.
+
+4. Confounding or proxy association.
+
+A variable can have a tiny p-value because it tracks omitted variables.
+
+Example:
+
+```text
+district -> SAT
+```
+
+This may mostly reflect income, prior achievement, school resources, and SAT participation, not a clean district effect.
+
+5. Bad outcome for the real question.
+
+The variable may predict the measured outcome but not the outcome we actually care about.
+
+Example:
+
+```text
+charter -> average SAT among test takers
+```
+
+This is not the same as:
+
+```text
+school effect on each student's learning
+```
+
+### Synthetic Example: Precise But Not The Right Variable
+
+In the synthetic student-level experiment:
+
+```text
+sat_score ~ charter + student_ses + prior_achievement + motivation + tutoring
+```
+
+Result:
+
+```text
+charter coefficient = -6.72
+standard error      =  0.96
+p-value             =  2.01e-12
+```
+
+The p-value is tiny because there are many student rows:
+
+```text
+19,451 SAT takers
+```
+
+So the model can detect a small label-level difference precisely.
+
+But `charter` is not the true mechanism in the synthetic data:
+
+```text
+corr(charter, school_quality) = -0.057
+corr(charter, school_factors) = -0.090
+```
+
+The useful conclusion is:
+
+```text
+The charter label has a precise adjusted association, but it is still a weak proxy for the mechanisms that generated SAT scores.
+```
+
+Not:
+
+```text
+charter is the right explanation
+```
+
+### Zero Test vs Practical-Size Test
+
+The ordinary p-value usually tests:
+
+```text
+H0: beta = 0
+H1: beta != 0
+```
+
+That asks:
+
+```text
+Is the estimate distinguishable from exactly zero?
+```
+
+Sometimes we want a different question:
+
+```text
+Is the effect small enough to ignore?
+```
+
+That is an equivalence-testing question. For example, if `10` SAT math points is the practical threshold:
+
+```text
+H0: beta <= -10 or beta >= +10
+H1: -10 < beta < +10
+```
+
+Plain English:
+
+```text
+Null: the effect may be practically meaningful.
+Alternative: the effect is practically small, within +/-10 points.
+```
+
+For the recreated California baseline:
+
+```text
+beta = -8.83
+SE   =  3.38
+```
+
+Approximate 95% confidence interval:
+
+```text
+-8.83 +/- 1.96 * 3.38 = [-15.45, -2.21]
+```
+
+The ordinary zero-null p-value is small:
+
+```text
+H0: beta = 0
+p ≈ 0.009
+```
+
+But the interval crosses `-10`, so we cannot confidently say the coefficient is within `+/-10` points. An approximate equivalence-test p-value for the `+/-10` margin is:
+
+```text
+p ≈ 0.36
+```
+
+For the richer background proxy model:
+
+```text
+beta = +2.09
+SE   =  7.09
+95% CI ≈ [-11.80, +15.98]
+```
+
+Approximate equivalence-test p-value for `+/-10`:
+
+```text
+p ≈ 0.13
+```
+
+So even though the point estimate is small, the uncertainty is wide enough that we still cannot prove equivalence within `+/-10`.
+
+The careful reading is:
+
+```text
+The charter estimate is small or unstable in practical terms, but some models are too uncertain to prove it is within a +/-10 SAT-point practical-equivalence band.
+```
+
+### Practical P-Value Checklist
+
+When reading a p-value, ask:
+
+```text
+What null hypothesis was tested?
+Is zero the useful null?
+How large is the coefficient in real units?
+How wide is the confidence interval?
+Is the sample size making a tiny effect significant?
+Is the variable a meaningful explanation or only a proxy label?
+Is the result stable under reasonable model changes?
+Does the outcome match the actual question?
 ```
 
 ## OLS Diagnostic Models
