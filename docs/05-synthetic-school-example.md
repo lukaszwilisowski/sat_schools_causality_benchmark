@@ -1,53 +1,78 @@
 # Synthetic School Example
 
-This doc designs a synthetic dataset to demonstrate the main article idea:
+This doc defines the next implementation target:
 
 ```text
-A simple aggregate causal graph can produce a misleading conclusion even when school factors truly affect students in the underlying process.
+Build a synthetic student-level dataset where school mechanisms really matter, then aggregate it and show how a simplified school-level graph can miss or distort the known effect.
 ```
 
-This is not meant to prove the California result is wrong. It is meant to prove that the reasoning pattern is unsafe.
+This is not meant to prove the California result is wrong. It is meant to prove that the reasoning pattern is unsafe:
+
+```text
+small aggregate charter effect -> school does not matter
+```
+
+The article's core distinction is:
+
+```text
+Average charter effect can be close to zero while individual or conditional school effects are real.
+```
 
 ## Why Synthetic Data
 
 The current California dataset is aggregate. It does not contain:
 
-- individual student prior ability
+- individual student prior achievement
 - individual socioeconomic context
-- school factors such as instruction, peers, resources, culture, and guidance
+- student motivation or tutoring access
 - student-level SAT participation decisions
 - individual SAT scores
+- school factors such as instruction, peers, resources, culture, course access, teacher stability, and guidance
+- student-school fit
 
 Synthetic data lets us create the hidden reality directly. Then we can aggregate it and test whether simplified graphs recover or miss the true effect.
 
-That makes it ideal for an article about wrong graphs and overclaiming.
+The point is not to claim the synthetic world is realistic in every detail. The point is to create a controlled counterexample where the ground truth is known.
 
 ## Core Story
 
-We create students assigned to schools.
+We create a world with students assigned to schools.
 
-Each student has:
+Students have:
 
-- prior ability
-- student socioeconomic context
+- socioeconomic context
+- prior achievement
 - motivation
 - tutoring access
+- a school-style preference
 
-Each school has:
+Schools have:
 
-- school factors
+- school quality
+- school style
+- peer context
+- resources
+- college-going culture
+- a noisy charter label
 
-Each school also sits in a group context:
+SAT score is generated from both student and school mechanisms. A student can benefit more from one school than another because school quality matters and because student-school fit matters.
 
-- school environment socioeconomic context
+Then we aggregate to school averages and pretend we only have weak school-level data similar to the California example:
 
-SAT score is generated from both student and school factors.
+- `charter`
+- `avg_sat`
+- `frpm_proxy`
+- `enrollment`
+- `sat_participation_rate`
+- weak school-factor proxies
 
-Then we aggregate to school averages and pretend we only have weak school-level data, similar to the California example.
+`charter` must be only a noisy school label. It must not be identical to `school_quality`. That is the key demonstration: `charter -> avg_sat` is not the same question as "does school quality affect students?"
+
+Avoid IQ framing in the article. The missing baseline variable should be called `prior_achievement`, `prior_ability`, or `baseline_academic_preparation`.
 
 ## True Data-Generating Graphs
 
-We should keep two versions of the first diagram because individual and aggregate questions are not the same.
+Keep two versions of the hidden graph because individual and aggregate questions are not the same.
 
 ### Individual-Level Framing
 
@@ -57,43 +82,48 @@ This asks why one student's SAT score changes. `student_ses` is individual. `sch
 flowchart LR
     school_environment_ses --> school_choice
     school_environment_ses --> school_factors
-    student_ses --> prior_ability
+    school_environment_ses --> college_culture
+    student_ses --> prior_achievement
     student_ses --> tutoring
     student_ses --> school_choice
-    prior_ability --> school_choice
-    prior_ability --> sat_score
+    prior_achievement --> school_choice
+    prior_achievement --> sat_score
+    motivation --> tutoring
     motivation --> sat_score
     tutoring --> sat_score
     school_choice --> school
     school --> school_factors
+    school --> student_school_fit
     school_factors --> sat_score
+    student_school_fit --> sat_score
+    college_culture --> sat_takes_test
+    prior_achievement --> sat_takes_test
+    student_ses --> sat_takes_test
 ```
-
-Important: school truly matters in this world through:
-
-- `school_factors`: a single block for hard-to-measure school-side mechanisms. It includes teaching quality, teacher stability, curriculum, useful learning time, peer environment, resources, course access, counseling, test prep, leadership, scheduling, safety, discipline policy, attendance routines, special programs, and local shocks.
-
-`school_environment_ses` is kept separate because it is a group/environment variable. It can strongly shape who attends the school and what school factors are available, but in the individual graph we avoid using it as a direct SAT cause.
 
 ### Aggregate-Level Framing
 
-This asks why a school's average SAT score changes. Now the target is `avg_sat`, so `avg_student_ses` is a population/composition variable. `school_environment_ses` is broader than the enrolled students and can shape both composition and school factors.
+This asks why a school's average SAT score changes. Now `avg_student_ses` is a population/composition variable and the target is `avg_sat`.
 
 ```mermaid
 flowchart LR
     school_environment_ses --> avg_student_ses
     school_environment_ses --> school_factors
-    avg_student_ses --> avg_prior_ability
+    school_environment_ses --> college_culture
+    avg_student_ses --> avg_prior_achievement
     avg_student_ses --> avg_tutoring
     avg_student_ses --> sat_participation_rate
     school --> school_factors
-    avg_prior_ability --> avg_sat
+    school --> avg_school_fit
+    college_culture --> sat_participation_rate
+    avg_prior_achievement --> avg_sat
     avg_tutoring --> avg_sat
     sat_participation_rate --> avg_sat
+    avg_school_fit --> avg_sat
     school_factors --> avg_sat
 ```
 
-But families also select into schools, so naive comparisons are confounded.
+The observed aggregate graph leaves most of this hidden process out.
 
 ## Variables To Simulate
 
@@ -101,18 +131,26 @@ Student-level variables:
 
 - `student_id`
 - `school_id`
+- `school_choice_score`
 - `student_ses`
-- `prior_ability`
+- `prior_achievement`
 - `motivation`
 - `tutoring`
+- `fit_preference`
+- `student_school_fit`
 - `sat_takes_test`
 - `sat_score`
+- `school_effect_component`
 
 School-level variables:
 
 - `school_id`
 - `school_quality`
 - `school_environment_ses`
+- `school_style`
+- `peer_context`
+- `resources`
+- `college_culture`
 - `school_factors`
 - `charter`
 - `location_wealth`
@@ -121,37 +159,66 @@ School-level variables:
 Aggregated variables:
 
 - `avg_sat`
-- `avg_prior_ability`
+- `avg_prior_achievement`
 - `avg_student_ses`
+- `avg_tutoring`
+- `avg_school_fit`
 - `sat_participation_rate`
 - `enrollment`
 - `charter`
 - `frpm_proxy`
+- `school_quality_proxy`
+- `school_environment_ses`
 
-## True Formula Sketch
+## Formula Sketch
 
-Example:
-
-```text
-school_environment_ses ~ Normal(location_wealth, noise)
-student_ses ~ Normal(school_environment_ses, student_noise)
-prior_ability ~ 0.5 * student_ses + student_noise
-tutoring ~ student_ses + motivation + noise
-school_choice ~ student_ses + prior_ability + school_environment_ses
-avg_student_ses ~ average student_ses of enrolled students
-school_factors ~ school_quality + school_environment_ses + noise
-sat_score ~ prior_ability + tutoring + school_factors + noise
-```
-
-The true school effect can be encoded as:
+Use a deterministic random seed and keep the first version intentionally simple. Tune the coefficients during implementation only if the acceptance checks do not show the intended contrast.
 
 ```text
-school_effect = school_factors
+location_wealth_j ~ Normal(0, 1)
+school_environment_ses_j ~ 0.8 * location_wealth_j + noise
+school_quality_j ~ Normal(0, 1)
+school_style_j ~ Normal(0, 1)
+resources_j ~ 0.5 * school_environment_ses_j + 0.6 * school_quality_j + noise
+peer_context_j ~ school_environment_ses_j + noise
+college_culture_j ~ 0.5 * school_environment_ses_j + 0.4 * school_quality_j + noise
+school_factors_j ~ 0.7 * school_quality_j + 0.4 * resources_j + 0.3 * peer_context_j + noise
+charter_j ~ Bernoulli(sigmoid(0.3 * school_quality_j - 0.3 * school_environment_ses_j + noise))
+
+school_choice_score_ij ~ -distance(student_location_i, school_location_j)
+                         + 0.3 * prior_achievement_i * school_quality_j
+                         + 0.3 * student_ses_i * school_environment_ses_j
+                         + noise
+school_id_i ~ sampled from schools using school_choice_score_ij
+
+student_ses_i ~ Normal(school_environment_ses_home, noise)
+prior_achievement_i ~ 0.6 * student_ses_i + noise
+motivation_i ~ Normal(0, 1)
+tutoring_i ~ 0.7 * student_ses_i + 0.3 * motivation_i + noise
+fit_preference_i ~ Normal(0, 1)
+student_school_fit_ij ~ -abs(fit_preference_i - school_style_j)
+
+school_effect_component_ij ~ 0.7 * school_factors_j + 0.5 * student_school_fit_ij
+
+sat_latent_ij ~ 0.9 * prior_achievement_i
+               + 0.4 * motivation_i
+               + 0.4 * tutoring_i
+               + school_effect_component_ij
+               + noise
+
+sat_takes_test_i ~ Bernoulli(sigmoid(prior_achievement_i + student_ses_i + college_culture_j + noise))
+sat_score_i ~ scale sat_latent_i to SAT-like range, for test takers only
 ```
 
-We will know this true effect because we created it.
+The true school contribution is known because we created it:
 
-## Experiments
+```text
+school_effect_component_ij = 0.7 * school_factors_j + 0.5 * student_school_fit_ij
+```
+
+This deliberately makes school effects heterogeneous. A school can help students whose needs match its style and help other students less. Aggregating all students and reducing school to `charter` can therefore wash out the effect.
+
+## Experiments To Implement
 
 ### Experiment 1: Naive Aggregate Model
 
@@ -167,7 +234,7 @@ enrollment -> avg_sat
 
 Expected result:
 
-The estimate may be too small, wrong sign, or unstable because the graph ignores prior ability, family selection, school-origin mechanisms, and SAT participation selection.
+The `charter` estimate should be small, wrong sign, or unstable because the graph ignores prior achievement, family selection, school mechanisms, student-school fit, and SAT participation selection.
 
 Diagram:
 
@@ -180,62 +247,71 @@ flowchart LR
     charter --> avg_sat
 ```
 
-### Experiment 2: Add Location
+### Experiment 2: Aggregate Model With Participation
 
 Use:
 
 ```text
-location_wealth -> frpm_proxy
-location_wealth -> charter
-location_wealth -> school_factors_proxy
-school_factors_proxy -> avg_sat
-frpm_proxy -> avg_sat
 charter -> avg_sat
+charter -> sat_participation_rate
+frpm_proxy -> charter
+frpm_proxy -> sat_participation_rate
+frpm_proxy -> avg_sat
+enrollment -> sat_participation_rate
+enrollment -> avg_sat
+sat_participation_rate -> avg_sat
 ```
 
 Expected result:
 
-Better than experiment 1, but still incomplete.
+This should show that participation matters, but it is not automatically a clean control. In different causal stories it can be a mediator, collider, or selection proxy. The article should present this as sensitivity, not as the one correct graph.
 
 Diagram:
 
 ```mermaid
 flowchart LR
-    location_wealth --> frpm_proxy
-    location_wealth --> charter
-    location_wealth --> school_factors_proxy
-    school_factors_proxy --> avg_sat
-    frpm_proxy --> avg_sat
     charter --> avg_sat
+    charter --> sat_participation_rate
+    frpm_proxy --> charter
+    frpm_proxy --> sat_participation_rate
+    frpm_proxy --> avg_sat
+    enrollment --> sat_participation_rate
+    enrollment --> avg_sat
+    sat_participation_rate --> avg_sat
 ```
 
-### Experiment 3: Add Aggregated Student Background
+### Experiment 3: Aggregate Model With Normally Hidden Background
 
 Use school-level averages of variables that are usually hidden:
 
 ```text
-avg_prior_ability -> avg_sat
-avg_student_ses -> avg_sat
+avg_student_ses -> avg_prior_achievement
 avg_student_ses -> charter
-avg_student_ses -> school_factors_proxy
-school_factors_proxy -> avg_sat
+avg_student_ses -> avg_sat
+avg_student_ses -> school_quality_proxy
+avg_prior_achievement -> avg_sat
+avg_tutoring -> avg_sat
+avg_school_fit -> avg_sat
+school_quality_proxy -> avg_sat
 charter -> avg_sat
 ```
 
 Expected result:
 
-Estimate should move closer to the true effect, showing why missing student background matters.
+The model should explain much more of `avg_sat`, and the charter estimate should become less rhetorically important. This shows why missing student composition and fit matter.
 
 Diagram:
 
 ```mermaid
 flowchart LR
-    avg_student_ses --> avg_prior_ability
+    avg_student_ses --> avg_prior_achievement
     avg_student_ses --> charter
     avg_student_ses --> avg_sat
-    avg_student_ses --> school_factors_proxy
-    avg_prior_ability --> avg_sat
-    school_factors_proxy --> avg_sat
+    avg_student_ses --> school_quality_proxy
+    avg_prior_achievement --> avg_sat
+    avg_tutoring --> avg_sat
+    avg_school_fit --> avg_sat
+    school_quality_proxy --> avg_sat
     charter --> avg_sat
 ```
 
@@ -244,149 +320,45 @@ flowchart LR
 Use the synthetic student-level data:
 
 ```text
-school_choice -> school
-school -> school_factors
-school_factors -> sat_score
-prior_ability -> school_choice
-prior_ability -> sat_score
-student_ses -> prior_ability
+student_ses -> prior_achievement
 student_ses -> tutoring
 student_ses -> school_choice
+prior_achievement -> school_choice
+prior_achievement -> sat_score
+motivation -> tutoring
+motivation -> sat_score
 tutoring -> sat_score
+school_choice -> school
+school -> school_factors
+school -> student_school_fit
+school_factors -> sat_score
+student_school_fit -> sat_score
 ```
 
 Expected result:
 
-This should recover the school effect more credibly than the aggregate models.
+This should recover the school mechanisms more credibly than the aggregate models because it keeps individual background, school exposure, and fit separate.
 
 Diagram:
 
 ```mermaid
 flowchart LR
-    student_ses --> prior_ability
+    student_ses --> prior_achievement
     student_ses --> tutoring
     student_ses --> school_choice
-    prior_ability --> school_choice
-    prior_ability --> sat_score
-    tutoring --> sat_score
-    school_choice --> school
-    school --> school_factors
-    school_factors --> sat_score
-```
-
-## Graph Comparison
-
-The diagrams should be compared as competing assumptions, not as decoration.
-
-Important: an edge means "we assume a causal path exists." It does not mean the effect is large. A weak 1x path and a strong 10x path look the same in these diagrams, so effect size must be discussed separately in the simulation output.
-
-### Hidden True Process: Individual Framing
-
-This is the individual-student version. Group context affects school mechanisms, not the individual SAT score directly.
-
-```mermaid
-flowchart LR
-    school_environment_ses --> school_choice
-    school_environment_ses --> school_factors
-    student_ses --> prior_ability
-    student_ses --> tutoring
-    student_ses --> school_choice
-    prior_ability --> school_choice
-    prior_ability --> sat_score
+    prior_achievement --> school_choice
+    prior_achievement --> sat_score
     motivation --> tutoring
     motivation --> sat_score
     tutoring --> sat_score
     school_choice --> school
     school --> school_factors
+    school --> student_school_fit
     school_factors --> sat_score
+    student_school_fit --> sat_score
 ```
 
-### Hidden True Process: Aggregate Framing
-
-This is the school-average version. Now `avg_student_ses` is a population/composition metric and the target is `avg_sat`.
-
-```mermaid
-flowchart LR
-    school_environment_ses --> avg_student_ses
-    school_environment_ses --> school_factors
-    avg_student_ses --> avg_prior_ability
-    avg_student_ses --> avg_tutoring
-    avg_student_ses --> sat_participation_rate
-    school --> school_factors
-    avg_prior_ability --> avg_sat
-    avg_tutoring --> avg_sat
-    sat_participation_rate --> avg_sat
-    school_factors --> avg_sat
-```
-
-### Observed Aggregate Baseline
-
-This is close to the meetup-style model. It is easy to estimate, but it leaves most of the hidden process outside the graph.
-
-```mermaid
-flowchart LR
-    pct_frpm --> charter
-    pct_frpm --> math_sat
-    k12_enrollment --> charter
-    k12_enrollment --> math_sat
-    charter --> math_sat
-```
-
-### Aggregate Model With SAT Participation
-
-This version makes selection into SAT taking visible. It is still aggregate, but it separates score from tested-population composition.
-
-```mermaid
-flowchart LR
-    frpm_proxy --> charter
-    frpm_proxy --> sat_participation_rate
-    frpm_proxy --> avg_sat
-    enrollment --> sat_participation_rate
-    enrollment --> avg_sat
-    charter --> sat_participation_rate
-    charter --> avg_sat
-    sat_participation_rate --> avg_sat
-```
-
-### Aggregate Model With Background Proxies
-
-This is the strongest synthetic aggregate version if we allow normally hidden averages into the school-level table.
-
-```mermaid
-flowchart LR
-    school_environment_ses --> avg_student_ses
-    school_environment_ses --> charter
-    school_environment_ses --> school_factors_proxy
-    avg_student_ses --> avg_prior_ability
-    avg_student_ses --> charter
-    avg_student_ses --> avg_sat
-    avg_student_ses --> school_factors_proxy
-    avg_prior_ability --> avg_sat
-    charter --> school_factors_proxy
-    school_factors_proxy --> avg_sat
-    charter --> avg_sat
-```
-
-### Student-Level Model
-
-This version asks a better causal question because it keeps individual background and school exposure separate.
-
-```mermaid
-flowchart LR
-    student_ses --> prior_ability
-    student_ses --> tutoring
-    student_ses --> school_choice
-    prior_ability --> school_choice
-    prior_ability --> sat_score
-    motivation --> tutoring
-    motivation --> sat_score
-    tutoring --> sat_score
-    school_choice --> school
-    school --> school_factors
-    school_factors --> sat_score
-```
-
-### What To Compare
+## What To Compare
 
 For each graph, compare:
 
@@ -395,6 +367,9 @@ For each graph, compare:
 - which backdoor paths it claims to close
 - which hidden variables are still missing
 - whether the estimate is close to the known synthetic ground truth
+- whether the model estimates an average effect, a conditional effect, or a mechanism proxy
+
+Important: an edge means "we assume a causal path exists." It does not mean the effect is large. A weak path and a strong path look the same in a DAG, so effect size must be reported separately.
 
 ## What We Want To Demonstrate
 
@@ -405,6 +380,7 @@ The article should show:
 3. Adding missing variables changes the estimate.
 4. Student-level data supports better questions than aggregate school data.
 5. DoWhy is useful for making assumptions explicit, not for proving broad claims automatically.
+6. The problem is not "average effects are bad"; the problem is using an average effect to answer an individual or conditional question.
 
 ## Diagram Recommendation
 
@@ -431,8 +407,6 @@ React Flow is the best fit if we want an editable comparison UI where readers ca
 
 Cytoscape.js is the better fit if we want graph visualization plus graph algorithms, filtering, selection, and richer network-analysis behavior.
 
-I would not start with D3 force layouts. Force-directed graphs look good for networks, but causal DAGs need readable direction and stable layout. For causal diagrams, a layered DAG layout is usually clearer than a physics simulation.
-
 Recommendation:
 
 ```text
@@ -443,7 +417,7 @@ Use Cytoscape.js only if we need graph-analysis features, not just diagram compa
 
 ## Implementation Plan
 
-Create a new script later:
+Create a new script:
 
 ```text
 src/sat_causality_benchmark/synthetic_school.py
@@ -451,22 +425,72 @@ src/sat_causality_benchmark/synthetic_school.py
 
 It should:
 
-1. Generate student-level data.
-2. Generate school-level data.
-3. Aggregate to school-level data.
-4. Run naive and richer DoWhy models.
-5. Print true effect vs estimated effects.
-6. Save optional JSONL outputs under `data/synthetic_school/`.
+1. Generate school-level data.
+2. Assign students to schools with selection by SES, prior achievement, location, and noise.
+3. Generate student-level SAT potential outcomes using school factors and student-school fit.
+4. Generate observed SAT-taking decisions and observed SAT scores.
+5. Aggregate to school-level data.
+6. Run naive aggregate, participation-aware aggregate, background-aware aggregate, and student-level models.
+7. Print true effect vs estimated effects.
+8. Save outputs under `data/outputs/synthetic_school/`.
+9. Optionally save generated JSONL data under `data/synthetic_school/`.
 
 Keep the first version deterministic with a fixed random seed.
+
+Suggested defaults:
+
+```text
+n_schools = 120
+students_per_school = 150 to 500
+seed = 20260805
+```
+
+Output files:
+
+- `data/outputs/synthetic_school/model_results.csv`
+- `data/outputs/synthetic_school/model_results.md`
+- `data/outputs/synthetic_school/true_effect_summary.json`
+- optional `data/synthetic_school/students.jsonl`
+- optional `data/synthetic_school/schools.jsonl`
+- optional `data/synthetic_school/school_aggregates.jsonl`
+
+Add a project script later:
+
+```toml
+sat-causality-synthetic-school = "sat_causality_benchmark.synthetic_school:main"
+```
+
+## Acceptance Checks
+
+The first implementation should print and save these checks:
+
+- true mean school mechanism effect on SAT-like points
+- true distribution of individual school effects, including positive, negative, and near-zero ranges
+- optional counterfactual summary comparing each student at assigned school vs a sampled alternative school
+- naive aggregate `charter -> avg_sat` estimate
+- aggregate estimate after participation controls
+- aggregate estimate after hidden background/proxy controls
+- student-level estimate with prior achievement, SES, tutoring, school factors, and fit
+- correlation between `charter` and true `school_quality`
+- correlation between `frpm_proxy` and `avg_sat`
+
+The expected pattern is:
+
+```text
+true school mechanism effect: nonzero
+naive aggregate charter estimate: small, wrong sign, or unstable
+background-aware aggregate model: closer to the known process, but still an aggregate answer
+student-level model: closest to the known mechanism
+```
 
 ## Success Criteria
 
 The synthetic example is useful if it can show:
 
 - true school effect is nonzero by construction
-- simple aggregate graph estimates a misleading small or wrong effect
-- better graph/data moves estimate closer to truth
+- simple aggregate graph estimates a misleading small or wrong charter effect
+- richer graph/data moves estimates closer to the known process
+- individual or conditional effects can exist even when the average charter effect is near zero
 - the explanation is understandable without advanced statistics
 
 If the simulation cannot produce that clearly, revise the data-generating process rather than forcing the conclusion.
