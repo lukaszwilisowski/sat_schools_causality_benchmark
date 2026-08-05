@@ -7,3 +7,4 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+data/synthetic_price_churn/customer_months.jsonl

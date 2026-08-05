@@ -2,6 +2,18 @@
 
 This repository supports an article about causal inference, DoWhy, and a meetup claim that a simple California SAT school dataset model could show no causal connection between school and SAT results.
 
+## Repository Scope
+
+This repository contains two different kinds of material:
+
+1. **Empirical diagnostics on aggregate California school/SAT data.**
+   These reproduce and stress-test a narrow `charter -> math_sat` graph. They are not a proof that schools, charter schools, teachers, peers, curriculum, or school choice do or do not matter.
+
+2. **Synthetic demonstrations with known data-generating processes.**
+   These are deliberately constructed counterexamples. They are not evidence about California schools. Their purpose is to show a logical failure mode: a weak aggregate estimate for a coarse label can coexist with real mechanisms when the measured treatment is not the mechanism of interest.
+
+The release-facing reading of this repository should separate those two uses. The California results are real-data diagnostics. The synthetic results are explanatory demonstrations.
+
 ## Core Thesis
 
 The article thesis is not that DoWhy is bad, that charter schools do not matter, or that schools definitely matter for every student. The thesis is narrower:
@@ -85,61 +97,64 @@ Dataset limitations that matter causally:
 - It is cross-sectional. There is no before/after outcome for the same student under different school conditions.
 - Charter status is not random assignment. Families select into schools, schools select/retain students through many channels, and geography constrains choices.
 
-## Article Plan
+## Analysis Structure
 
-1. Reproduce the meetup-style baseline.
+### 1. California Aggregate Diagnostics
 
-   The key recreated graph is:
+The recreated baseline graph is:
 
-   - `charter -> math_sat`
-   - `pct_frpm -> charter`
-   - `pct_frpm -> math_sat`
-   - `enrollment -> charter`
-   - `enrollment -> math_sat`
+- `charter -> math_sat`
+- `pct_frpm -> charter`
+- `pct_frpm -> math_sat`
+- `k12_enrollment -> charter`
+- `k12_enrollment -> math_sat`
 
-   The local baseline includes this as `charter_frpm_enrollment_math_sat`. This is the model to focus on when discussing the meetup claim that the library "proved" school does not impact SAT results.
+The treatment is `charter`, not school identity, school quality, teacher quality, peer effects, curriculum, or fit for a particular student. The outcome is average school SAT math score among test takers, not an individual SAT result.
 
-2. Explain what the graph actually claims.
+The baseline is useful because it makes the narrow causal question explicit:
 
-   The treatment is `charter`, not school identity, school quality, teacher quality, peer effects, curriculum, or fit for a particular student. The outcome is average school SAT math score among test takers, not an individual SAT result.
+```text
+Across schools in this aggregate dataset, what is the estimated average charter-status effect on school-average math SAT under this graph?
+```
 
-3. Show why `charter -> math_sat` is not the same as "school does not matter".
+That is not the same as:
 
-   A small adjusted estimate, unstable estimate, or successful refuter does not prove "school has no causal effect." It may only show that one treatment proxy, graph, estimator, and aggregate dataset produced a small estimate under supplied assumptions.
+```text
+Would this school help this student?
+```
 
-   This is also where the parent-decision trap belongs:
+The follow-up diagnostics add plausible observed-variable variants: SAT participation, county/context proxies, school-directory proxies, and outcome sensitivity checks. These are graph-sensitivity checks, not a final causal design.
 
-   ```text
-   no average difference -> school type does not matter -> my choice does not matter
-   ```
+### 2. Synthetic Demonstrations
 
-   That chain is invalid because an average school-level estimate is not an individual or conditional treatment effect.
+The synthetic school example creates a known student-level data-generating process, then aggregates it. It is designed to demonstrate a possible failure mode:
 
-4. Analyze the California data with plausible observed-variable graph variants.
+```text
+small aggregate charter estimate != no school mechanism exists
+```
 
-   Add county/context, school-directory proxies, enrollment shape, and SAT participation. Also test graph-direction concerns where possible, because `enrollment` and observed student composition may be consequences as well as causes. The main empirical pattern is that `pct_frpm` and participation/context controls matter a lot, while `charter` itself is unstable once assumptions change.
+Because the synthetic process is controlled, it can show what happens when the measured label is not the causal mechanism. It should not be read as a claim that California schools follow the same process or that the true real-world school effect has the synthetic coefficient values.
 
-5. Explain what the poverty association can and cannot mean.
+### 3. Stronger Evidence As Contrast
 
-   Schools serving poorer populations have lower average SAT scores in this dataset. Plausible mechanisms include prior academic preparation, parental education, tutoring access, course availability, SAT participation selection, housing geography, school funding, teacher stability, peer composition, stress, work obligations, language background, and local opportunity. The dataset cannot decompose those mechanisms because it lacks student-level prior achievement, family background, instruction quality, teacher data, and individual SAT records.
+`data/star/star.csv` is retained as a compact contrast for stronger causal evidence. STAR is not about SAT or charter schools, but it is useful because class-size assignment was experimental.
 
-6. Build a synthetic student-level dataset where school mechanisms really matter.
+## Interpretation Guardrails
 
-   The synthetic example will create known ground truth, then aggregate it to show how a simplified school-level graph can miss or distort real individual effects. This is the clean demonstration that a near-zero average effect can coexist with meaningful conditional or individual effects.
+Avoid these conclusions:
 
-7. Generalize the lesson to a business example.
+- `DoWhy proved school does not matter.`
+- `Charter schools do not matter.`
+- `The California data prove school quality has no effect.`
+- `The synthetic data prove the California result is false.`
 
-   A short `price -> churn` example can show a case where the aggregate framing may be the right business estimand: if a company raises prices for a population, it may care about total churn and revenue, not only one user's conditional response. The lesson is not that individual effects are always the target. The lesson is to choose the estimand deliberately.
+The safer reading is:
 
-8. Use stronger education evidence only as contrast.
+```text
+In this California aggregate dataset, FRPM/poverty composition and SAT participation/context are strongly associated with average SAT outcomes. Charter status has little stable charter-specific signal once plausible observed proxy sets are added. The meetup-style result should therefore be read narrowly as an aggregate charter/SAT estimate under a simplified graph, not as proof that school does not affect SAT results.
+```
 
-   `data/star/star.csv` can be used as a compact example of why experimental or student-level evidence supports stronger causal claims than this California aggregate SAT file.
-
-9. Concede only the question the evidence actually answers.
-
-   If every stronger design fails, the concession should not be "school does not impact SAT results in any way." It should be specific, for example: "I did not find evidence that this measured school-level proxy changes average SAT results in this dataset under these assumptions."
-
-## 10x vs 1x Risk Check
+## Release Risk Framing
 
 At 1x impact, a wrong meetup conclusion is mostly an educational mistake: people over-trust a library and under-specify a causal graph.
 
@@ -162,12 +177,6 @@ Medium confidence:
 - County, district, school type, and charter funding controls may materially change estimates.
 - A better article should separate identification, estimation, refutation, and interpretation.
 
-Low confidence until tested:
-
-- Whether the exact meetup wording and metric were remembered correctly.
-- Whether the synthetic data-generating process will produce the intended contrast on the first attempt.
-- Whether this dataset can support any useful school-effect estimate beyond a critique of the original aggregate claim.
-
 ## Local Setup
 
 Install dependencies:
@@ -182,31 +191,35 @@ Run the baseline DoWhy experiments:
 poetry run sat-causality-baseline
 ```
 
-The script intentionally prints verbose estimands and refuter output. The point is not to produce a final answer yet; the point is to make the assumptions visible and reproducible.
+Run the California graph-sensitivity diagnostics:
+
+```powershell
+poetry run sat-causality-meetup-experiments
+```
+
+Run the synthetic school demonstration:
+
+```powershell
+poetry run sat-causality-synthetic-school
+```
+
+The scripts intentionally print verbose estimands, diagnostics, and result tables. The point is to make assumptions visible and reproducible, not to turn one graph into a broad causal proof.
 
 ## Docs
+
+Release-facing docs:
 
 - [Basic Statistics And Correlation Rules Of Thumb](STATISTICS.md): first-step descriptive, correlation, uncertainty, p-value, error-type, and regression heuristics for social/economic data before causal modeling.
 - [Causality Rules Of Thumb](CAUSALITY.md): practical causal vocabulary, diagrams, and interpretation heuristics.
 - [Metrics Guide](METRICS.md): explains correlation, coefficients, R2, OLS diagnostics, and DoWhy estimates used in the experiment discussion.
-- [Toy Proxy Models](docs/01-toy-proxy-models.md): explains why the first three exploratory models are not proof or disproof.
-- [Meetup Baseline](docs/02-meetup-baseline.md): focuses on the charter/FRPM/enrollment model closest to the provided demo and the overclaim that DoWhy "proved" school does not impact SAT results.
-- [Research Plan](docs/03-research-plan.md): zooms out to graph variants, better datasets, synthetic examples, and later business examples.
-- [Dataset Search Plan](docs/04-dataset-search-plan.md): handoff plan for checking US and Polish education datasets.
-- [Synthetic School Example](docs/05-synthetic-school-example.md): design for a synthetic student-level example showing how wrong aggregate graphs can mislead.
-- [Meetup Baseline Experiments](docs/06-meetup-baseline-experiments.md): handoff plan for testing observed-variable graph variants on the California aggregate dataset.
-- [Experiment Walkthrough](docs/07-experiment-walkthrough.md): step-by-step summary of every graph, metric, result, interpretation, and final conclusion.
-- [Synthetic Experiments Only](docs/08-synthetic-experiments-only.md): focused explanation of the generated synthetic data, synthetic models, results, and conclusion.
-- [Synthetic Price Churn Plan](docs/09-synthetic-price-churn-plan.md): plan for a compact final-chapter business example where `price -> churn` can be estimated at individual and aggregate levels.
+- [Article Plan From Final Findings](docs/10-article-plan.md): release-facing article structure, diagrams, result tables, wording rules, and final conclusions.
 
-## Current Direction
+Generated result summaries:
 
-The California dataset remains useful as a critique of the meetup claim, not as a final proof dataset. The immediate plan is:
+- [Meetup Baseline Experiment Results](data/outputs/meetup_experiments/model_results.md): California graph-sensitivity diagnostics.
+- [Synthetic School Experiment Results](data/outputs/synthetic_school/model_results.md): synthetic school demonstration results.
 
-1. Use `data/california_schools` to show exactly what the recreated charter/SAT model can and cannot conclude.
-2. Build the synthetic school example from [Synthetic School Example](docs/05-synthetic-school-example.md) to demonstrate, under known ground truth, how a simplified aggregate graph can miss or distort real school effects.
-3. Use `data/star/star.csv` as an optional real-data contrast for stronger causal evidence.
-4. Generalize the lesson briefly to business examples where the aggregate estimand may be appropriate, such as price changes and churn.
+Historical planning notes, if kept in another branch or archive, are not required to interpret the release-facing results. They should be read as design history, not as preregistered empirical claims.
 
 ## Current Baseline Output
 

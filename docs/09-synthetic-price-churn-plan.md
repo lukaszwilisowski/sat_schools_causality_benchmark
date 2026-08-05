@@ -93,6 +93,7 @@ Aggregate cohort-month variables:
 - `segment`
 - `region`
 - `plan`
+- `rollout_group`
 - `customer_count`
 - `avg_tenure_months`
 - `avg_monthly_usage`
@@ -269,7 +270,7 @@ The adjusted estimate should move closer to the known true average effect, espec
 Aggregate by:
 
 ```text
-month x segment x region x plan
+month x segment x region x plan x rollout_group
 ```
 
 Use:
@@ -287,7 +288,7 @@ churn_rate ~ avg_price_increase_pct
 
 Expected result:
 
-This should recover the population-level effect well in the clean rollout and reasonably in the adjusted observational version. This is the main final-chapter example.
+This should recover the population-level effect well in the clean rollout and reduce the bias in the adjusted observational version. Use customer-count-weighted WLS because each aggregate row is a rate estimated from a different number of customers. This is the main final-chapter example.
 
 ### Experiment 4: Business Outcome Model
 
@@ -414,7 +415,7 @@ They make a chosen question more explicit.
 
 This example is stronger as a final chapter than another education dataset because it changes the lesson from "aggregate data is bad" to the more precise claim: mismatched data level and estimand are bad.
 
-The simplest useful implementation is not a full causal ML system. A deterministic synthetic generator plus OLS/HC3 or logistic regression diagnostics is enough. The goal is explanatory clarity, not production-grade churn modeling.
+The simplest useful implementation is not a full causal ML system. A deterministic synthetic generator plus OLS/HC3 for customer-month rows and customer-count-weighted WLS/HC3 for cohort-month rows is enough. The goal is explanatory clarity, not production-grade churn modeling.
 
 The biggest risk is making the business example too complex. If the final chapter includes too many segments, formulas, or revenue scenarios, it will distract from the article's main causal point. Keep the public article to one table and one graph:
 
